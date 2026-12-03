@@ -1,0 +1,93 @@
+name: Deploy
+
+# Rusza po zielonym CI na main. Wymaga konfiguracji z README (DEPLOY_ENABLED=true),
+# bez niej job jest pomijany.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  SHA: ${{ github.event.workflow_run.head_sha }}
+
+jobs:
+  deploy:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ vars.WEB_URL }}
+    env:
+      API_URL: ${{ vars.API_URL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+      - uses: ./.github/actions/setup
+
+      - name: Deploy API (Render)
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "${DEPLOY_HOOK}&ref=${SHA}"
+
+      # Render wdraża asynchronicznie. Czekamy, aż odpowiada dokładnie ten commit,
+      # inaczej smoke sprawdziłby poprzednią wersję.
+      - name: Czekanie na nową wersję API
+        run: |
+          for _ in $(seq 1 90); do
+            commit=$(curl -fsS --max-time 10 "$API_URL/api/health" | jq -r .commit || true)
+            [ "$commit" = "$SHA" ] && exit 0
+            sleep 10
+          done
+          echo "::error::API nie przeszło na commit $SHA w 15 minut"
+          exit 1
+
+      - name: Build frontu
+        run: |
+          npm run build -w web
+          # Front i API pod jednym adresem, więc bez CORS.
+          printf '/api/* %s/api/:splat 200\n/* /index.html 200\n' "$API_URL" \
+            > apps/web/dist/web/browser/_redirects
+
+      - name: Deploy frontu (Netlify)
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: npx --yes netlify-cli deploy --prod --no-build --dir apps/web/dist/web/browser
+
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: cypress-io/github-action@v7
+        with:
+          command: npm run cy:smoke:prod -w e2e
+        env:
+          CYPRESS_BASE_URL: ${{ vars.WEB_URL }}
+          CYPRESS_EMPLOYEE_EMAIL: ${{ secrets.SMOKE_USER_EMAIL }}
+          CYPRESS_EMPLOYEE_PASSWORD: ${{ secrets.SMOKE_USER_PASSWORD }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: smoke-failures
+          path: e2e/artifacts
+          retention-days: 7

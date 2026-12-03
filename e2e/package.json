@@ -8,7 +8,8 @@
     "cy:run": "cypress run --e2e --browser chrome",
     "cy:smoke": "cypress run --e2e --browser chrome --expose grepTags=@smoke,grepFilterSpecs=true,grepOmitFiltered=true",
     "typecheck": "tsc --noEmit",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --test scripts/*.test.mjs",
+    "cy:smoke:prod": "cypress run --e2e --browser chrome --expose target=production,grepTags=@smoke,grepFilterSpecs=true,grepOmitFiltered=true"
   },
   "devDependencies": {
     "@cypress/grep": "^7.0.0",
