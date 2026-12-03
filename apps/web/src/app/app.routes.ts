@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards';
+import { adminGuard, authGuard } from './core/guards';
 
 export const routes: Routes = [
   {
@@ -21,6 +21,24 @@ export const routes: Routes = [
         path: 'bookings',
         title: 'Moje rezerwacje | Hot Desk',
         loadComponent: () => import('./features/bookings/bookings').then((m) => m.Bookings),
+      },
+      {
+        path: 'admin',
+        canActivate: [adminGuard],
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'desks' },
+          {
+            path: 'desks',
+            title: 'Zarządzanie biurkami | Hot Desk',
+            loadComponent: () => import('./features/admin/admin-desks').then((m) => m.AdminDesks),
+          },
+          {
+            path: 'bookings',
+            title: 'Wszystkie rezerwacje | Hot Desk',
+            loadComponent: () =>
+              import('./features/admin/admin-bookings').then((m) => m.AdminBookings),
+          },
+        ],
       },
     ],
   },
