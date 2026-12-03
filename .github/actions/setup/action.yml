@@ -1,0 +1,13 @@
+name: Setup
+description: Node i zależności bez binarki Cypressa (dla jobów, które nie otwierają przeglądarki)
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - run: npm ci --no-audit --no-fund
+      shell: bash
+      env:
+        CYPRESS_INSTALL_BINARY: '0'
