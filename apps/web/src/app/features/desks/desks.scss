@@ -1,0 +1,43 @@
+.filters {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1.4fr) minmax(10rem, 1fr) auto auto;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+.skeleton {
+  min-height: 12.5rem;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+@keyframes pulse {
+  50% {
+    background: #e6ece9;
+  }
+}
+
+@media (max-width: 760px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  hd-workday-picker {
+    grid-column: 1 / -1;
+  }
+}

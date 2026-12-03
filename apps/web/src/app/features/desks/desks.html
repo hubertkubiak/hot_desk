@@ -1,0 +1,93 @@
+<main class="page">
+  <div class="page-head">
+    <div>
+      <h1>Biurka</h1>
+      @if (selectedDate()) {
+        <p data-cy="desks-day">{{ dayLabel() }}</p>
+      }
+    </div>
+  </div>
+
+  <section class="panel filters" aria-label="Filtry">
+    @if (selectedDate(); as date) {
+      <hd-workday-picker
+        [value]="date"
+        [min]="meta.value()?.today"
+        [max]="meta.value()?.maxDate"
+        (valueChange)="setFilter({ date: $event })"
+      />
+    }
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Piętro</mat-label>
+      <mat-select
+        data-cy="filter-floor"
+        [value]="selectedFloor()"
+        (valueChange)="setFilter({ floor: $event || null })"
+      >
+        <mat-option value="" data-cy="filter-floor-all">Wszystkie</mat-option>
+        @for (option of ['1', '2', '3']; track option) {
+          <mat-option [value]="option" [attr.data-cy]="'filter-floor-' + option">
+            Piętro {{ option }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-checkbox
+      data-cy="filter-monitor"
+      [checked]="monitor() === 'true'"
+      (change)="setFilter({ monitor: $event.checked || null })"
+    >
+      Monitor
+    </mat-checkbox>
+    <mat-checkbox
+      data-cy="filter-window"
+      [checked]="window() === 'true'"
+      (change)="setFilter({ window: $event.checked || null })"
+    >
+      Przy oknie
+    </mat-checkbox>
+  </section>
+
+  @if (failed()) {
+    <hd-state-message data-cy="desks-error" message="Nie udało się pobrać biurek." [error]="true">
+      <button matButton="filled" data-cy="desks-retry" (click)="retry()">Spróbuj ponownie</button>
+    </hd-state-message>
+  } @else if (!desks.hasValue()) {
+    <div class="grid" data-cy="desks-loading" role="status" aria-label="Ładowanie biurek">
+      @for (skeleton of skeletons; track skeleton) {
+        <div class="panel skeleton"></div>
+      }
+    </div>
+  } @else if (desks.value().items.length === 0) {
+    <hd-state-message data-cy="desks-empty" message="Brak biurek dla wybranych filtrów">
+      <button matButton="filled" data-cy="filters-clear" (click)="clearFilters()">
+        Wyczyść filtry
+      </button>
+    </hd-state-message>
+  } @else {
+    <div class="grid" data-cy="desks-grid">
+      @for (desk of desks.value().items; track desk.id) {
+        <hd-desk-card [desk]="desk" [disabled]="pending()" (book)="book($event)" />
+      }
+    </div>
+    <nav class="pager" aria-label="Strony">
+      <button
+        matButton
+        data-cy="page-prev"
+        [disabled]="pageNumber() <= 1"
+        (click)="goToPage(pageNumber() - 1)"
+      >
+        Poprzednia
+      </button>
+      <span data-cy="page-info">Strona {{ pageNumber() }} z {{ pageCount() }}</span>
+      <button
+        matButton
+        data-cy="page-next"
+        [disabled]="pageNumber() >= pageCount()"
+        (click)="goToPage(pageNumber() + 1)"
+      >
+        Następna
+      </button>
+    </nav>
+  }
+</main>

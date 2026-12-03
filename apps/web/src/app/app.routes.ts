@@ -10,7 +10,14 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [authGuard],
-    children: [{ path: '', pathMatch: 'full', redirectTo: 'desks' }],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'desks' },
+      {
+        path: 'desks',
+        title: 'Biurka | Hot Desk',
+        loadComponent: () => import('./features/desks/desks').then((m) => m.Desks),
+      },
+    ],
   },
   { path: '**', redirectTo: 'desks' },
 ];
