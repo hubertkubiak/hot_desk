@@ -1,0 +1,87 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: regresja (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: cypress-io/github-action@v7
+        with:
+          runTests: false
+          build: npm run build
+      - run: docker compose -f docker-compose.ci.yml up -d --build --wait
+      - uses: cypress-io/github-action@v7
+        with:
+          install: false
+          working-directory: e2e
+          wait-on: http://localhost:4200/api/health
+          browser: ${{ matrix.browser }}
+      - name: Podsumowanie
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        run: node scripts/summary.mjs artifacts | tee artifacts/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: nightly-${{ matrix.browser }}
+          path: e2e/artifacts
+          retention-days: 7
+
+  issue:
+    needs: regression
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: nightly-*
+          path: nightly
+      - name: Issue po porażce lub niestabilnych testach
+        uses: actions/github-script@v9
+        env:
+          RESULT: ${{ needs.regression.result }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const flaky = fs.globSync('nightly/*/flaky/*.json');
+            const label = process.env.RESULT === 'success' ? (flaky.length ? 'flaky' : null) : 'nightly';
+            if (!label) return;
+
+            const summaries = fs
+              .globSync('nightly/*/summary.md')
+              .map((file) => `# ${file.split('/')[1]}\n\n${fs.readFileSync(file, 'utf8')}`);
+            const body = [`Przebieg: ${runUrl}`, ...summaries].join('\n\n');
+
+            // Jedno otwarte issue na problem. Kolejne noce dopisują komentarz.
+            const { data: open } = await github.rest.issues.listForRepo({
+              ...context.repo, state: 'open', labels: label,
+            });
+            if (open.length) {
+              await github.rest.issues.createComment({
+                ...context.repo, issue_number: open[0].number, body,
+              });
+            } else {
+              const title = label === 'flaky' ? 'Niestabilne testy w nightly' : 'Nightly: regresja nie przeszła';
+              await github.rest.issues.create({ ...context.repo, title, body, labels: [label] });
+            }
