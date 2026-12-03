@@ -127,6 +127,10 @@ Cypress.Commands.add('confirmDialog', () => {
 });
 
 Cypress.Commands.add('assertAccessible', () => {
+  // W połowie przejścia tekst jest półprzezroczysty i axe zgłasza fałszywy brak kontrastu.
+  cy.document().should((doc) => {
+    expect(doc.getAnimations(), 'trwające animacje').to.be.empty;
+  });
   // npm workspaces trzymają axe-core w katalogu głównym repo.
   cy.injectAxe({ axeCorePath: '../node_modules/axe-core/axe.min.js' });
   cy.checkA11y(undefined, { includedImpacts: ['serious', 'critical'] }, (violations) => {
