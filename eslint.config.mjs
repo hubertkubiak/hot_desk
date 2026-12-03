@@ -13,7 +13,7 @@ import tseslint from 'typescript-eslint';
 const noRawSelectors = [
   {
     selector:
-      "CallExpression[callee.property.name='get'][arguments.0.type='Literal'][arguments.0.value=/^[^@]/]",
+      "CallExpression[callee.object.name='cy'][callee.property.name='get'][arguments.0.type='Literal'][arguments.0.value=/^[^@]/]",
     message: "Użyj cy.getByCy('...'). cy.get() w specach służy tylko do aliasów ('@alias').",
   },
   {
