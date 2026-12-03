@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "cy:open": "cypress open --e2e",
-    "cy:run": "cypress run --e2e",
-    "cy:smoke": "cypress run --e2e --expose grepTags=@smoke,grepFilterSpecs=true,grepOmitFiltered=true",
+    "cy:run": "cypress run --e2e --browser chrome",
+    "cy:smoke": "cypress run --e2e --browser chrome --expose grepTags=@smoke,grepFilterSpecs=true,grepOmitFiltered=true",
     "typecheck": "tsc --noEmit",
     "test": "node --test scripts/*.test.mjs"
   },

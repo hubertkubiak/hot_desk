@@ -103,9 +103,3 @@ h2 {
     border-bottom: 0;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-  }
-}

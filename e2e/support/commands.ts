@@ -111,6 +111,12 @@ Cypress.Commands.add('bookDeskViaApi', (deskCode, date, role = 'admin') => {
 
 Cypress.Commands.add('pickDate', (date) => {
   cy.getByCy('date-input').click();
+  // Datepicker ignoruje zamknięcie w trakcie animacji otwierania, a Cypress klika szybciej
+  // niż człowiek. Czekamy na stan (brak animacji), a nie na czas.
+  cy.getCalendarDay(date).should(($day) => {
+    const popup = $day.closest('mat-datepicker-content').get(0);
+    expect(popup?.getAnimations(), 'trwające animacje kalendarza').to.be.empty;
+  });
   cy.getCalendarDay(date).click();
   cy.getCalendarDay(date).should('not.exist');
 });
