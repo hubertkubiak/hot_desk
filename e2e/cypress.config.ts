@@ -3,6 +3,7 @@ import { defineConfig } from 'cypress';
 import { createRequire } from 'node:module';
 import { registerReporting } from './support/node/reporting';
 import { requireTests } from './support/node/require-tests';
+import { enlargeHeadlessWindow } from './support/node/window-size';
 
 const require = createRequire(import.meta.url);
 
@@ -52,6 +53,7 @@ export default defineConfig({
     setupNodeEvents(on, config) {
       registerReporting(on);
       requireTests(on);
+      enlargeHeadlessWindow(on);
       grepPlugin(config);
       return config;
     },
