@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+.angular/
+*.tsbuildinfo
+
+# dane lokalne
+*.db
+*.db-*
+.env
+.env.*
+!.env.example
+
+# artefakty Cypressa (raporty, wideo, zrzuty)
+artifacts/
+
+.DS_Store
+.idea/
+.vscode/

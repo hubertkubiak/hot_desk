@@ -1,0 +1,50 @@
+{
+  "name": "hot-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "e2e"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm run dev -w api\" \"npm start -w web\"",
+    "dev:test": "concurrently -k -n api,web -c blue,magenta \"npm run dev:test -w api\" \"npm start -w web\"",
+    "build": "npm run build -w api && npm run build -w web",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test -w api && npm test -w web",
+    "test:coverage": "npm run test:coverage -w api && npm run test:coverage -w web",
+    "ct": "npm run ct -w web",
+    "ct:open": "npm run ct:open -w web",
+    "e2e": "start-server-and-test dev:test \"http-get://localhost:4200/api/health\" \"npm run cy:run -w e2e\"",
+    "e2e:open": "start-server-and-test dev:test \"http-get://localhost:4200/api/health\" \"npm run cy:open -w e2e\"",
+    "e2e:smoke": "start-server-and-test dev:test \"http-get://localhost:4200/api/health\" \"npm run cy:smoke -w e2e\""
+  },
+  "overrides": {
+    "cypress-axe": {
+      "cypress": "$cypress"
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "angular-eslint": "^22.8.0",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "cypress": "^16.5.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-cypress": "^7.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "start-server-and-test": "^3.0.13",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.74.0"
+  }
+}
