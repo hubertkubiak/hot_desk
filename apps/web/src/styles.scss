@@ -1,0 +1,112 @@
+@use '@angular/material' as mat;
+@import '@fontsource-variable/inter';
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$spring-green-palette,
+        tertiary: mat.$azure-palette,
+      ),
+      typography: 'Inter Variable',
+      density: 0,
+    )
+  );
+
+  --hd-ink: #14231f;
+  --hd-muted: #51625c;
+  --hd-line: #dbe4e0;
+  --hd-canvas: #f4f7f5;
+  --hd-card: #ffffff;
+  --hd-brand: #0b5c4a;
+  --hd-brand-soft: #dcf2ea;
+  --hd-danger: #a3261c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--hd-canvas);
+  color: var(--hd-ink);
+  font:
+    400 1rem/1.5 'Inter Variable',
+    system-ui,
+    sans-serif;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--hd-muted);
+  }
+}
+
+.panel {
+  background: var(--hd-card);
+  border: 1px solid var(--hd-line);
+  border-radius: 16px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--hd-line);
+  }
+
+  th {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--hd-muted);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
