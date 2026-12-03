@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces",
-    "test": "npm test -w api && npm test -w web",
+    "test": "npm test -w api && npm test -w web && npm test -w e2e",
     "test:coverage": "npm run test:coverage -w api && npm run test:coverage -w web",
     "ct": "npm run ct -w web",
     "ct:open": "npm run ct:open -w web",
