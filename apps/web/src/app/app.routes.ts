@@ -17,6 +17,11 @@ export const routes: Routes = [
         title: 'Biurka | Hot Desk',
         loadComponent: () => import('./features/desks/desks').then((m) => m.Desks),
       },
+      {
+        path: 'bookings',
+        title: 'Moje rezerwacje | Hot Desk',
+        loadComponent: () => import('./features/bookings/bookings').then((m) => m.Bookings),
+      },
     ],
   },
   { path: '**', redirectTo: 'desks' },
