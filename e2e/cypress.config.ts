@@ -2,6 +2,7 @@ import { plugin as grepPlugin } from '@cypress/grep/plugin';
 import { defineConfig } from 'cypress';
 import { createRequire } from 'node:module';
 import { registerReporting } from './support/node/reporting';
+import { requireTests } from './support/node/require-tests';
 
 const require = createRequire(import.meta.url);
 
@@ -50,6 +51,7 @@ export default defineConfig({
 
     setupNodeEvents(on, config) {
       registerReporting(on);
+      requireTests(on);
       grepPlugin(config);
       return config;
     },

@@ -1,0 +1,8 @@
+/* Bez noEmit: z tym configiem Cypress kompiluje specy, a pusty wynik dałby zero testów. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["cypress", "node"]
+  },
+  "include": ["src/**/*.cy.ts", "cypress/**/*.ts", "cypress.config.ts"]
+}
