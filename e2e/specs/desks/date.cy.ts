@@ -42,4 +42,29 @@ describe('Wybór daty', () => {
       cy.getByCy('desk-card').should('have.length', 8);
     });
   });
+
+  describe('karta otwarta przez noc', () => {
+    beforeEach(() => {
+      cy.visit('/desks');
+      cy.getByCy('desks-day').should('have.text', 'poniedziałek, 2 marca');
+      // Mija północ: w API jest już wtorek, a aplikacja wciąż pamięta poniedziałek.
+      cy.resetDb({ now: DATES.tomorrow });
+      cy.intercept('GET', '/api/meta').as('meta');
+    });
+
+    it('nowa data po przejściu na inną stronę', () => {
+      cy.getByCy('nav-bookings').click();
+      cy.wait('@meta');
+      cy.getByCy('nav-desks').click();
+      cy.getByCy('desks-day').should('have.text', 'wtorek, 3 marca');
+    });
+
+    it('nowa data po powrocie do karty przeglądarki', () => {
+      cy.document().then((doc) => doc.dispatchEvent(new Event('visibilitychange')));
+      cy.wait('@meta');
+      cy.getByCy('desks-day').should('have.text', 'wtorek, 3 marca');
+      cy.getByCy('date-input').click();
+      cy.getCalendarDay(DATES.today).should('have.attr', 'aria-disabled', 'true');
+    });
+  });
 });

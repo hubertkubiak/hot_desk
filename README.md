@@ -54,7 +54,7 @@ Jeden spec: `npm run cy:run -w e2e -- --spec specs/bookings/create.cy.ts` (aplik
 
 | Poziom      | Narzędzie         | Liczba | Co sprawdza                                                         |
 | ----------- | ----------------- | -----: | ------------------------------------------------------------------- |
-| E2E         | Cypress           |     79 | ścieżki użytkownika na prawdziwym API, stany błędów, a11y, kontrakt |
+| E2E         | Cypress           |     81 | ścieżki użytkownika na prawdziwym API, stany błędów, a11y, kontrakt |
 | Komponenty  | Cypress Component |     14 | karta biurka we wszystkich stanach, każdy dzień w kalendarzu        |
 | Jednostkowe | Vitest            |     76 | reguły BR-1…BR-7, daty i strefy czasowe, błędy HTTP                 |
 | Skrypty CI  | `node:test`       |      4 | podział na shardy, podsumowanie wyników                             |
