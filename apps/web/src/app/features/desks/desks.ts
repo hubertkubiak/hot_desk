@@ -1,5 +1,13 @@
 import { httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -83,6 +91,17 @@ export class Desks {
   protected readonly pageCount = computed(() =>
     this.desks.hasValue() ? Math.max(1, Math.ceil(this.desks.value().total / PAGE_SIZE)) : 1,
   );
+  /** Strona spoza zakresu (np. `?page=99`) – są biurka, ale nie na tej stronie. */
+  protected readonly outOfRange = computed(
+    () => this.desks.hasValue() && this.pageNumber() > this.pageCount(),
+  );
+
+  constructor() {
+    // Zamiast pustej listy wracamy na ostatnią istniejącą stronę, bez nowego wpisu w historii.
+    effect(() => {
+      if (this.outOfRange()) this.goToPage(this.pageCount(), true);
+    });
+  }
 
   /** Każda zmiana filtra wraca na pierwszą stronę. `null` usuwa parametr z adresu. */
   protected setFilter(params: Params): void {
@@ -93,8 +112,8 @@ export class Desks {
     this.#navigate({ floor: null, monitor: null, window: null, page: null });
   }
 
-  protected goToPage(page: number): void {
-    this.#navigate({ page: page === 1 ? null : page });
+  protected goToPage(page: number, replaceUrl = false): void {
+    this.#navigate({ page: page === 1 ? null : page }, replaceUrl);
   }
 
   protected retry(): void {
@@ -135,7 +154,7 @@ export class Desks {
       });
   }
 
-  #navigate(queryParams: Params): void {
-    void this.#router.navigate([], { queryParams, queryParamsHandling: 'merge' });
+  #navigate(queryParams: Params, replaceUrl = false): void {
+    void this.#router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl });
   }
 }

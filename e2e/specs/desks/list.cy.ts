@@ -65,6 +65,13 @@ describe('Lista biurek', () => {
     cy.getByCy('page-info').should('have.text', 'Strona 2 z 3');
   });
 
+  it('strona spoza zakresu wraca na ostatnią istniejącą', () => {
+    cy.visit('/desks?page=99');
+    cy.getByCy('page-info').should('have.text', 'Strona 3 z 3');
+    cy.location('search').should('eq', '?page=3');
+    cy.getByCy('desks-empty').should('not.exist');
+  });
+
   it('nieaktywne biurko jest niewidoczne', () => {
     cy.visit('/desks?page=3');
     // 7 zamiast 8 kart: C-308 jest w seedzie wyłączone z użytku.

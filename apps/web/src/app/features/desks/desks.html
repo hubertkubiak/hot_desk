@@ -52,7 +52,7 @@
     <hd-state-message data-cy="desks-error" message="Nie udało się pobrać biurek." [error]="true">
       <button matButton="filled" data-cy="desks-retry" (click)="retry()">Spróbuj ponownie</button>
     </hd-state-message>
-  } @else if (!desks.hasValue()) {
+  } @else if (!desks.hasValue() || outOfRange()) {
     <div class="grid" data-cy="desks-loading" role="status" aria-label="Ładowanie biurek">
       @for (skeleton of skeletons; track skeleton) {
         <div class="panel skeleton"></div>
