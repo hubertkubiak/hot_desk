@@ -15,6 +15,7 @@
     "dev": "concurrently -k -n api,web -c blue,magenta \"npm run dev -w api\" \"npm start -w web\"",
     "dev:test": "concurrently -k -n api,web -c blue,magenta \"npm run dev:test -w api\" \"npm start -w web\"",
     "build": "npm run build -w api && npm run build -w web",
+    "build:coverage": "npm run build -w api && npm run build -w web -- --configuration development && node e2e/scripts/instrument.mjs apps/web/dist/web/browser apps/web",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -25,7 +26,8 @@
     "ct:open": "npm run ct:open -w web",
     "e2e": "start-server-and-test dev:test \"http-get://localhost:4200/api/health\" \"npm run cy:run -w e2e\"",
     "e2e:open": "start-server-and-test dev:test \"http-get://localhost:4200/api/health\" \"npm run cy:open -w e2e\"",
-    "e2e:smoke": "start-server-and-test dev:test \"http-get://localhost:4200/api/health\" \"npm run cy:smoke -w e2e\""
+    "e2e:smoke": "start-server-and-test dev:test \"http-get://localhost:4200/api/health\" \"npm run cy:smoke -w e2e\"",
+    "e2e:coverage": "npm run build:coverage && start-server-and-test \"docker compose -f docker-compose.ci.yml up --build\" \"http-get://localhost:4200/api/health\" \"npm run cy:run -w e2e -- --expose coverage=true\""
   },
   "overrides": {
     "cypress-axe": {

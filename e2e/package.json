@@ -12,13 +12,16 @@
     "cy:smoke:prod": "cypress run --e2e --browser chrome --expose target=production,grepTags=@smoke,grepFilterSpecs=true,grepOmitFiltered=true"
   },
   "devDependencies": {
+    "@cypress/code-coverage": "^4.1.3",
     "@cypress/grep": "^7.0.0",
     "@types/node": "^26.6.11",
     "axe-core": "^4.14.1",
     "cypress-axe": "^1.7.0",
+    "istanbul-lib-instrument": "^6.0.3",
     "mochawesome": "^8.1.1",
     "mochawesome-merge": "^5.1.1",
     "mochawesome-report-generator": "^6.3.2",
+    "nyc": "^18.0.0",
     "zod": "^4.6.7"
   }
 }

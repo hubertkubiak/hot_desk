@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
 import { test } from 'node:test';
+import { absolutizeSources } from './instrument.mjs';
 import { countTests, splitIntoShards } from './shard.mjs';
 import { summarize } from './summary.mjs';
 
@@ -47,4 +49,13 @@ test('podsumowanie sumuje shardy oraz pokazuje porażki i flaky', () => {
   assert.match(markdown, /czas testów na wszystkich shardach: 3 s/);
   assert.match(markdown, /\*\*B działa\*\* \(`specs\/x\.cy\.ts`\)\n {2}> bum$/m);
   assert.match(markdown, /Niestabilne/);
+});
+
+test('mapy źródeł wskazują pliki projektu, a nie katalog buildu', () => {
+  const map = { version: 3, sources: ['src/app/app.ts', 'node_modules/rxjs/a.js'], mappings: '' };
+  assert.deepEqual(absolutizeSources(map, '/repo/apps/web').sources, [
+    resolve('/repo/apps/web/src/app/app.ts'),
+    resolve('/repo/apps/web/node_modules/rxjs/a.js'),
+  ]);
+  assert.equal(map.sources[0], 'src/app/app.ts');
 });

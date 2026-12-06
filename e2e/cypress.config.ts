@@ -1,3 +1,4 @@
+import codeCoverageTask from '@cypress/code-coverage/task';
 import { plugin as grepPlugin } from '@cypress/grep/plugin';
 import { defineConfig } from 'cypress';
 import { createRequire } from 'node:module';
@@ -40,6 +41,8 @@ export default defineConfig({
     expose: {
       // 'production' wyłącza /test/* i sprząta tylko po koncie testowym.
       target: 'test',
+      // Pokrycie zbiera tylko `npm run e2e:coverage` na zinstrumentowanym buildzie.
+      coverage: false,
     },
     // Dane logowania czytamy przez cy.env(), więc nie trafiają do bundla.
     // Nadpisanie w CI: CYPRESS_EMPLOYEE_EMAIL, CYPRESS_EMPLOYEE_PASSWORD itd.
@@ -55,6 +58,7 @@ export default defineConfig({
       requireTests(on);
       enlargeHeadlessWindow(on);
       grepPlugin(config);
+      codeCoverageTask(on, config);
       return config;
     },
   },

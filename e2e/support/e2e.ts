@@ -1,3 +1,4 @@
+import '@cypress/code-coverage/support';
 import { register as registerGrep } from '@cypress/grep';
 import 'cypress-axe';
 import './commands';
