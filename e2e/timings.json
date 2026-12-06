@@ -1,0 +1,15 @@
+{
+  "specs/a11y/pages.cy.ts": 7040,
+  "specs/admin/access.cy.ts": 2021,
+  "specs/admin/bookings.cy.ts": 3580,
+  "specs/admin/desks.cy.ts": 6578,
+  "specs/api/contract.cy.ts": 1726,
+  "specs/auth/login.cy.ts": 2929,
+  "specs/auth/session.cy.ts": 2295,
+  "specs/bookings/create.cy.ts": 4384,
+  "specs/bookings/manage.cy.ts": 3254,
+  "specs/bookings/rules.cy.ts": 1112,
+  "specs/desks/date.cy.ts": 3035,
+  "specs/desks/filters.cy.ts": 4080,
+  "specs/desks/list.cy.ts": 3520
+}

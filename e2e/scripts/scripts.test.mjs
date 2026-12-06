@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { absolutizeSources } from './instrument.mjs';
-import { countTests, splitIntoShards } from './shard.mjs';
+import { countTests, SPEC_OVERHEAD_MS, splitIntoShards, weighSpecs } from './shard.mjs';
 import { summarize } from './summary.mjs';
+import { collectTimings, mergeTimings } from './timings.mjs';
 
 const specs = [
   { file: 'a', weight: 8 },
@@ -30,6 +31,33 @@ test('podział jest wyważony i nie zależy od kolejności plików', () => {
 
 test('liczy testy, a nie inne wywołania', () => {
   assert.equal(countTests("it('a'); it('b'); submit(); cy.visit('/')"), 2);
+});
+
+test('waga to zmierzony czas, a nowy spec dostaje średni czas testu', () => {
+  const weighed = weighSpecs(
+    [
+      { file: 'szybki', tests: 10 },
+      { file: 'wolny', tests: 2 },
+      { file: 'nowy', tests: 3 },
+    ],
+    { szybki: 1000, wolny: 5000 },
+  );
+  assert.deepEqual(
+    weighed.map(({ weight }) => weight - SPEC_OVERHEAD_MS),
+    [1000, 5000, 1500],
+  );
+});
+
+test('czasy z raportów nadpisują stare i gubią usunięte specy', () => {
+  const measured = collectTimings([
+    { stats: { duration: 4200 }, results: [{ file: String.raw`specs\a.cy.ts` }] },
+  ]);
+  assert.deepEqual(measured, { 'specs/a.cy.ts': 4200 });
+  const previous = { 'specs/a.cy.ts': 1, 'specs/b.cy.ts': 2, 'specs/usunięty.cy.ts': 3 };
+  assert.deepEqual(mergeTimings(previous, measured, ['specs/a.cy.ts', 'specs/b.cy.ts']), {
+    'specs/a.cy.ts': 4200,
+    'specs/b.cy.ts': 2,
+  });
 });
 
 const report = (tests) => ({
