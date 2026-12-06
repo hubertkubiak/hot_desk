@@ -73,7 +73,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['e2e/specs/**/*.cy.ts', 'apps/web/**/*.cy.ts'],
+    files: ['e2e/specs/**/*.cy.ts', 'e2e/visual/**/*.cy.ts', 'apps/web/**/*.cy.ts'],
     rules: { 'no-restricted-syntax': ['error', ...noRawSelectors] },
   },
 

@@ -129,6 +129,29 @@ jobs:
             e2e/artifacts/flaky
           retention-days: 7
 
+  # Cypress w kontenerze z docker-compose.ci.yml, tym samym co lokalnie przy tworzeniu wzorców.
+  visual:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: apps
+      - name: Regresja wizualna
+        run: docker compose -f docker-compose.ci.yml run --rm --build visual
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: visual-diff
+          path: |
+            e2e/visual/snapshots/comparison
+            e2e/visual/snapshots/diff
+          retention-days: 7
+
   # Jeden stabilny check dla branch protection, niezależny od liczby shardów.
   report:
     needs: e2e

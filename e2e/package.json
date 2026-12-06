@@ -17,6 +17,7 @@
     "@types/node": "^26.6.11",
     "axe-core": "^4.14.1",
     "cypress-axe": "^1.7.0",
+    "cypress-image-diff-js": "^2.8.0",
     "istanbul-lib-instrument": "^6.0.3",
     "mochawesome": "^8.1.1",
     "mochawesome-merge": "^5.1.1",

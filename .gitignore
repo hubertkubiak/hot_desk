@@ -17,3 +17,8 @@ artifacts/
 .DS_Store
 .idea/
 .vscode/
+
+# regresja wizualna: do repo trafiają tylko wzorce (e2e/visual/snapshots/baseline)
+e2e/visual/snapshots/comparison/
+e2e/visual/snapshots/diff/
+e2e/visual/report/

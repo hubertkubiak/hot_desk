@@ -30,3 +30,23 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1/']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Regresja wizualna: ta sama przeglądarka i te same fonty lokalnie i w CI, więc wzorce
+  # z repo pasują piksel w piksel. Start: npm run e2e:visual.
+  visual:
+    image: cypress/included:16.5.0
+    profiles: [visual]
+    working_dir: /repo/e2e
+    volumes:
+      - .:/repo
+    environment:
+      CI: ${CI:-}
+    command: --browser chrome --config-file cypress.visual.config.ts --config baseUrl=http://web
+    depends_on:
+      web:
+        condition: service_healthy

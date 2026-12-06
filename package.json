@@ -27,7 +27,9 @@
     "e2e": "start-server-and-test dev:test \"http-get://localhost:4200/api/health\" \"npm run cy:run -w e2e\"",
     "e2e:open": "start-server-and-test dev:test \"http-get://localhost:4200/api/health\" \"npm run cy:open -w e2e\"",
     "e2e:smoke": "start-server-and-test dev:test \"http-get://localhost:4200/api/health\" \"npm run cy:smoke -w e2e\"",
-    "e2e:coverage": "npm run build:coverage && start-server-and-test \"docker compose -f docker-compose.ci.yml up --build\" \"http-get://localhost:4200/api/health\" \"npm run cy:run -w e2e -- --expose coverage=true\""
+    "e2e:coverage": "npm run build:coverage && start-server-and-test \"docker compose -f docker-compose.ci.yml up --build\" \"http-get://localhost:4200/api/health\" \"npm run cy:run -w e2e -- --expose coverage=true\"",
+    "e2e:visual": "npm run build && docker compose -f docker-compose.ci.yml run --rm --build visual",
+    "e2e:visual:update": "node -e \"require('node:fs').rmSync('e2e/visual/snapshots/baseline',{recursive:true,force:true})\" && npm run e2e:visual"
   },
   "overrides": {
     "cypress-axe": {
