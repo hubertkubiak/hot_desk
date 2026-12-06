@@ -92,10 +92,16 @@ jobs:
       - uses: cypress-io/github-action@v7
         with:
           runTests: false
+      # Czasy speców z ostatniego zielonego main. Bez cache zostaje timings.json z repo.
+      - uses: actions/cache/restore@v6
+        with:
+          path: e2e/timings.json
+          key: e2e-timings-${{ github.run_id }}
+          restore-keys: e2e-timings-
       - name: Wybór speców
         id: shard
         working-directory: e2e
-        run: echo "specs=$(node scripts/shard.mjs ${{ matrix.shard }} 3)" >> "$GITHUB_OUTPUT"
+        run: echo "specs=$(node scripts/shard.mjs ${{ matrix.shard }} 3 timings.json)" >> "$GITHUB_OUTPUT"
       - uses: cypress-io/github-action@v7
         with:
           install: false
@@ -148,6 +154,23 @@ jobs:
           name: e2e-report
           path: e2e/artifacts/html
           retention-days: 7
+      # Kolejne przebiegi dzielą specy według tych czasów. Zapis tylko z zielonego main,
+      # bo powtórki po porażkach zawyżają czas, a PR-y czytają cache z main.
+      - uses: actions/cache/restore@v6
+        if: github.ref == 'refs/heads/main' && needs.e2e.result == 'success'
+        with:
+          path: e2e/timings.json
+          key: e2e-timings-${{ github.run_id }}
+          restore-keys: e2e-timings-
+      - name: Czasy speców
+        if: github.ref == 'refs/heads/main' && needs.e2e.result == 'success'
+        working-directory: e2e
+        run: node scripts/timings.mjs artifacts timings.json
+      - uses: actions/cache/save@v6
+        if: github.ref == 'refs/heads/main' && needs.e2e.result == 'success'
+        with:
+          path: e2e/timings.json
+          key: e2e-timings-${{ github.run_id }}
       - name: Wynik E2E
         if: needs.e2e.result != 'success'
         run: exit 1
