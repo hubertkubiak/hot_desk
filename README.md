@@ -40,24 +40,27 @@ npm run e2e:open         # API w trybie testowym + front + Cypress w trybie inte
 
 To jawne dane z seeda.
 
-| Polecenie           | Co robi                                                        |
-| ------------------- | -------------------------------------------------------------- |
-| `npm run e2e`       | pełna regresja E2E w Chrome, sama podnosi aplikację            |
-| `npm run e2e:smoke` | tylko 5 testów `@smoke`                                        |
-| `npm run ct`        | testy komponentów (`npm run ct:open` interaktywnie)            |
-| `npm test`          | testy jednostkowe API, frontu i skryptów CI                    |
-| `npm run lint`      | ESLint, w tym reguły testów opisane niżej (`typecheck` osobno) |
+| Polecenie              | Co robi                                                              |
+| ---------------------- | -------------------------------------------------------------------- |
+| `npm run e2e`          | pełna regresja E2E w Chrome, sama podnosi aplikację                  |
+| `npm run e2e:smoke`    | tylko 5 testów `@smoke`                                              |
+| `npm run e2e:coverage` | E2E na zinstrumentowanym buildzie, raport w `e2e/artifacts/coverage` |
+| `npm run e2e:visual`   | regresja wizualna w kontenerze (`e2e:visual:update` odświeża wzorce) |
+| `npm run ct`           | testy komponentów (`npm run ct:open` interaktywnie)                  |
+| `npm test`             | testy jednostkowe API, frontu i skryptów CI                          |
+| `npm run lint`         | ESLint, w tym reguły testów opisane niżej (`typecheck` osobno)       |
 
 Jeden spec: `npm run cy:run -w e2e -- --spec specs/bookings/create.cy.ts` (aplikację podnosi `npm run dev:test`).
 
 ## Testy w liczbach
 
-| Poziom      | Narzędzie         | Liczba | Co sprawdza                                                         |
-| ----------- | ----------------- | -----: | ------------------------------------------------------------------- |
-| E2E         | Cypress           |     81 | ścieżki użytkownika na prawdziwym API, stany błędów, a11y, kontrakt |
-| Komponenty  | Cypress Component |     14 | karta biurka we wszystkich stanach, każdy dzień w kalendarzu        |
-| Jednostkowe | Vitest            |     76 | reguły BR-1…BR-7, daty i strefy czasowe, błędy HTTP                 |
-| Skrypty CI  | `node:test`       |      4 | podział na shardy, podsumowanie wyników                             |
+| Poziom      | Narzędzie          | Liczba | Co sprawdza                                                         |
+| ----------- | ------------------ | -----: | ------------------------------------------------------------------- |
+| E2E         | Cypress            |     82 | ścieżki użytkownika na prawdziwym API, stany błędów, a11y, kontrakt |
+| Komponenty  | Cypress Component  |     14 | karta biurka we wszystkich stanach, każdy dzień w kalendarzu        |
+| Jednostkowe | Vitest             |     76 | reguły BR-1…BR-7, daty i strefy czasowe, błędy HTTP                 |
+| Wizualne    | cypress-image-diff |      3 | logowanie, lista biurek i rezerwacje piksel w piksel ze wzorcem     |
+| Skrypty CI  | `node:test`        |      7 | podział na shardy, czasy speców, instrumentacja, podsumowanie       |
 
 Pełna regresja E2E trwa lokalnie około minuty, bez podziału na maszyny.
 
@@ -72,7 +75,8 @@ Pełna regresja E2E trwa lokalnie około minuty, bez podziału na maszyny.
 | Kontrakt API w Zod, który sprawdza żywe odpowiedzi **i** fixtures         | [api/contract.cy.ts](e2e/specs/api/contract.cy.ts)                   |
 | axe, kolejność fokusu i obsługa klawiaturą                                | [a11y/pages.cy.ts](e2e/specs/a11y/pages.cy.ts)                       |
 | Wykrywanie flaky testów i kasowanie zbędnego wideo w `after:spec`         | [support/node/reporting.ts](e2e/support/node/reporting.ts)           |
-| Podział speców na maszyny bez Cypress Cloud                               | [scripts/shard.mjs](e2e/scripts/shard.mjs)                           |
+| Podział speców na maszyny według czasów z poprzednich przebiegów          | [scripts/shard.mjs](e2e/scripts/shard.mjs)                           |
+| Pokrycie z E2E mimo buildera esbuild: instrumentacja gotowego buildu      | [scripts/instrument.mjs](e2e/scripts/instrument.mjs)                 |
 | Component Testing z tymi samymi zapytaniami co E2E                        | [workday-picker.cy.ts](apps/web/src/app/shared/workday-picker.cy.ts) |
 | Reguły ESLint, które nie przepuszczą selektora CSS ani `cy.wait(500)`     | [eslint.config.mjs](eslint.config.mjs)                               |
 
@@ -98,6 +102,10 @@ Pełna regresja E2E trwa lokalnie około minuty, bez podziału na maszyny.
 
 **10. Pusty przebieg to porażka.** Cypress uznaje zero testów za sukces. Trafiłem na to przy konfiguracji Component Testing, dlatego `after:run` kończy taki przebieg błędem.
 
+**11. Regresja wizualna tylko w kontenerze.** Te same piksele wymagają tej samej przeglądarki i tych samych fontów. Wzorce powstają w obrazie `cypress/included` z `docker-compose.ci.yml` i w CI porównuje je ten sam obraz. Brak wzorca w CI to błąd, a nie nowy wzorzec.
+
+**12. Pokrycie z E2E osobno od regresji.** Builder `application` (esbuild) nie instrumentuje kodu, więc `scripts/instrument.mjs` dodaje liczniki Istanbul do gotowego buildu deweloperskiego, a mapy źródeł prowadzą raport z powrotem do plików `.ts`. Regresja dalej testuje czysty build produkcyjny, a pokrycie liczy nightly.
+
 **Dostępność:** axe blokuje naruszenia `serious` i `critical`. Żadna reguła axe nie jest wyłączona.
 
 ## Pipeline
@@ -110,12 +118,15 @@ flowchart LR
   build --> e1["e2e 1/3"] --> report
   build --> e2["e2e 2/3"] --> report
   build --> e3["e2e 3/3"] --> report
+  build --> visual
   report -- "zielony main" --> deploy --> smoke["smoke na produkcji"]
   nightly["nightly: Chrome + Firefox"] -- porażka lub flaky --> issue
+  nightly --> coverage["pokrycie frontu z E2E"]
 ```
 
 - E2E testuje **ten sam build**, który powstał w jobie `build`. Obrazy Dockera tylko go kopiują.
 - Zrzuty i wideo są artefaktami wyłącznie po porażce. Scalony raport HTML jest zawsze.
+- Shardy dzielą specy według czasów z ostatniego zielonego `main` (cache `e2e-timings-*`). Bez cache biorą `e2e/timings.json` z repo, a nowy spec dostaje szacunek z liczby testów.
 - `/test/reset` i `/test/seed` istnieją tylko przy `NODE_ENV=test`. W każdym innym trybie zwracają 404 i pilnuje tego test.
 
 ## Konfiguracja repozytorium
@@ -123,7 +134,7 @@ flowchart LR
 <details>
 <summary>Branch protection i deploy</summary>
 
-**Branch protection na `main`:** wymagane checki `lint`, `unit`, `component` i `report`. Ten ostatni zbiera wynik wszystkich shardów E2E.
+**Branch protection na `main`:** wymagane checki `lint`, `unit`, `component`, `visual` i `report`. Ten ostatni zbiera wynik wszystkich shardów E2E.
 
 **Deploy** jest pominięty, dopóki zmienna `DEPLOY_ENABLED` nie ma wartości `true`.
 
@@ -139,7 +150,8 @@ flowchart LR
 - Wersja online nie jest jeszcze wdrożona. Workflow czeka na konfigurację kont opisaną wyżej.
 - Darmowy plan Render nie ma trwałego dysku, więc po uśpieniu API baza wraca do seeda.
 - Token JWT w `localStorage` to świadome uproszczenie. W prawdziwym produkcie byłoby to ciasteczko `HttpOnly`.
-- Shardy są ważone liczbą testów, a nie ich czasem. Przy tej wielkości zestawu różnice są małe.
+- Startowe czasy w `e2e/timings.json` pochodzą z lokalnego przebiegu. Po pierwszym zielonym `main` zastępują je czasy z CI.
+- Pokrycie liczy tylko pliki, które przeglądarka faktycznie załadowała. Nieodwiedzony leniwy moduł nie pojawi się w raporcie jako 0%.
 - Rezerwacje obejmują całe dni. Nie ma rejestracji, resetu hasła ani powiadomień.
 
 Pełna specyfikacja: [spec.md](spec.md).
