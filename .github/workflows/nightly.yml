@@ -44,6 +44,46 @@ jobs:
           path: e2e/artifacts
           retention-days: 7
 
+  # Pokrycie liczymy na zinstrumentowanym buildzie deweloperskim, więc osobno od regresji,
+  # która ma sprawdzać dokładnie build produkcyjny.
+  coverage:
+    name: pokrycie frontu z E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: cypress-io/github-action@v7
+        with:
+          runTests: false
+          build: npm run build:coverage
+      - run: docker compose -f docker-compose.ci.yml up -d --build --wait
+      - uses: cypress-io/github-action@v7
+        with:
+          install: false
+          working-directory: e2e
+          wait-on: http://localhost:4200/api/health
+          command: npm run cy:run -- --expose coverage=true
+      - name: Podsumowanie pokrycia
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        run: |
+          {
+            echo '## Pokrycie frontu z testów E2E'
+            echo '```'
+            npx nyc report --reporter=text-summary
+            echo '```'
+            echo 'Raport HTML linia po linii: artefakt `e2e-coverage`.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: e2e-coverage
+          path: e2e/artifacts/coverage
+          retention-days: 14
+
   issue:
     needs: regression
     if: ${{ !cancelled() }}
