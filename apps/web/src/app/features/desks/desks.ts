@@ -103,9 +103,9 @@ export class Desks {
     });
   }
 
-  /** Każda zmiana filtra wraca na pierwszą stronę. `null` usuwa parametr z adresu. */
+  /** `null` usuwa parametr z adresu. */
   protected setFilter(params: Params): void {
-    this.#navigate({ page: null, ...params });
+    this.#navigate(params);
   }
 
   protected clearFilters(): void {
